@@ -12,10 +12,8 @@ jobs:
       - name: Compile APK
         run: |
           SDK="/usr/local/lib/android/sdk"
-          BT="$SDK/build-tools/34.0.0"
-          [ ! -d "$BT" ] && BT=$(ls -d $SDK/build-tools/* | sort -V | tail -n 1)
-          PL="$SDK/platforms/android-34"
-          [ ! -d "$PL" ] && PL=$(ls -d $SDK/platforms/android-* | sort -V | tail -n 1)
+          BT=$(ls -d $SDK/build-tools/* | sort -V | tail -n 1)
+          PL=$(ls -d $SDK/platforms/android-* | sort -V | tail -n 1)
           cat << 'EOF' > AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://android.com" package="com.trimui.led">
@@ -30,11 +28,11 @@ jobs:
             </application>
           </manifest>
           EOF
-          mkdir -p build/gen build/obj build/apk
-          $BT/aapt package -f -m -J build/gen -M AndroidManifest.xml -I $PL/android.jar
+          mkdir -p build/obj build/apk
+          $BT/aapt2 link -o build/unsigned.apk --manifest AndroidManifest.xml -I $PL/android.jar
           javac -d build/obj -classpath $PL/android.jar MainActivity.java
           $BT/d8 --output build/apk build/obj/com/trimui/led/*.class
-          $BT/aapt package -f -M AndroidManifest.xml -I $PL/android.jar -F build/unsigned.apk build/apk
+          cd build/apk && zip -u ../unsigned.apk classes.dex && cd ../..
           $BT/zipalign -f 4 build/unsigned.apk build/aligned.apk
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           $BT/apksigner sign --ks debug.keystore --ks-pass pass:android --out TrimUI_LED.apk build/aligned.apk
