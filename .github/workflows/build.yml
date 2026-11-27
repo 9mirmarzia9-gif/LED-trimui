@@ -1,0 +1,27 @@
+name: Build APK
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Compile APK
+        run: |
+          sdkmanager "platforms;android-33" "build-tools;33.0.2"
+          mkdir -p build/gen build/obj build/apk
+          aapt package -f -m -J build/gen -M AndroidManifest.xml -I $ANDROID_HOME/platforms/android-33/android.jar
+          javac -d build/obj -classpath $ANDROID_HOME/platforms/android-33/android.jar MainActivity.java build/gen/com/trimui/led/R.java 2>/dev/null || javac -d build/obj -classpath $ANDROID_HOME/platforms/android-33/android.jar MainActivity.java
+          d8 --output build/apk build/obj/com/trimui/led/*.class
+          aapt package -f -M AndroidManifest.xml -I $ANDROID_HOME/platforms/android-33/android.jar -F build/unsigned.apk build/apk
+          zipalign -f 4 build/unsigned.apk build/aligned.apk
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          apksigner sign --ks debug.keystore --ks-pass pass:android --out TrimUI_LED.apk build/aligned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TrimUI_LED
+          path: TrimUI_LED.apk
