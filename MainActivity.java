@@ -12,7 +12,7 @@ jobs:
       - name: Build with Gradle
         run: |
           mkdir -p app/src/main/java/com/trimui/led
-          cat << 'EOF' > app/src/main/java/com/trimui/led/MainActivity.java
+          cat << 'ENDJAVA' > app/src/main/java/com/trimui/led/MainActivity.java
           package com.trimui.led;
           import android.app.Activity;
           import android.os.Bundle;
