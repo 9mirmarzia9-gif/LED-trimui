@@ -1,5 +1,5 @@
-                                           
 package com.trimui.led;
+
 import android.app.Activity;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
             "function m(x){curM=x;if(curB==0)curB=200;go();}" +
             "function c(x){curC=x;if(curM==2||curM==3)curM=0;if(curB==0)curB=200;go();}" +
             "function b(x){curB=x;go();}" +
-            "function off(){Android.setLed(0,0,curC);}" +
+            "function off(){Android.setLed(0,0,'000000');}" +
             "</script></body></html>";
 
         wv.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
@@ -67,11 +67,24 @@ public class MainActivity extends Activity {
             try {
                 Process p = Runtime.getRuntime().exec("su");
                 DataOutputStream os = new DataOutputStream(p.getOutputStream());
-                os.writeBytes("echo " + b + " > /sys/class/led_anim/max_scale\n");
-                os.writeBytes("echo " + m + " > /sys/class/led_anim/effect_lr\n");
-                os.writeBytes("echo " + c + " > /sys/class/led_anim/effect_rgb_hex_lr\n");
+                String cmd =
+                    "echo 1 > /sys/class/led_anim/enable 2>/dev/null; " +
+                    "echo 1 > /sys/devices/platform/led_anim/enable 2>/dev/null; " +
+                    "echo " + b + " > /sys/class/led_anim/max_scale 2>/dev/null; " +
+                    "echo " + b + " > /sys/class/led_anim/brightness 2>/dev/null; " +
+                    "echo " + b + " > /sys/class/leds/led_l/brightness 2>/dev/null; " +
+                    "echo " + b + " > /sys/class/leds/led_r/brightness 2>/dev/null; " +
+                    "echo " + m + " > /sys/class/led_anim/effect_lr 2>/dev/null; " +
+                    "echo " + m + " > /sys/class/led_anim/effect_l 2>/dev/null; " +
+                    "echo " + m + " > /sys/class/led_anim/effect_r 2>/dev/null; " +
+                    "echo " + c + " > /sys/class/led_anim/effect_rgb_hex_lr 2>/dev/null; " +
+                    "echo " + c + " > /sys/class/led_anim/effect_rgb_hex_l 2>/dev/null; " +
+                    "echo " + c + " > /sys/class/led_anim/effect_rgb_hex_r 2>/dev/null; " +
+                    "echo 1 > /sys/class/led_anim/effect_enable 2>/dev/null\n";
+                os.writeBytes(cmd);
                 os.writeBytes("exit\n");
                 os.flush();
+                p.waitFor();
             } catch (Exception ignored) {}
         }
     }
