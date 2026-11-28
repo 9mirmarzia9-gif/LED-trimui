@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
             "var st=[{b:8,m:0,r:6,g:0,bl:10},{b:8,m:0,r:6,g:0,bl:10},{b:8,m:0,r:6,g:0,bl:10}];" +
             "function tgt(t){curT=t;for(var i=0;i<3;i++)document.getElementById('t'+i).className=(i==t?'sel':'');}" +
             "function apply(idx){var s=st[idx];Android.setLed(idx,s.b,s.m,s.r,s.g,s.bl);}" +
-            "function upd(fn){if(curT==0){fn(st);fn(st);apply(1);setTimeout(function(){apply(2);},70);}else{fn(st[curT]);apply(curT);}}" +
+            "function upd(fn){if(curT==0){fn(st[1]);fn(st[2]);apply(1);setTimeout(function(){apply(2);},70);}else{fn(st[curT]);apply(curT);}}" +
             "function m(x){upd(function(s){s.m=x;if(s.b==0)s.b=8;});}" +
             "function c(r,g,bl){upd(function(s){s.r=r;s.g=g;s.bl=bl;if(s.m==2||s.m==3)s.m=0;if(s.b==0)s.b=8;});}" +
             "function b(x){upd(function(s){s.b=x;});}" +
